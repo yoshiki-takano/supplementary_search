@@ -1,0 +1,76 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+pip-wheel-metadata/
+
+# ===== 仮想環境 =====
+.venv/
+venv/
+env/
+ENV/
+
+# ===== テスト・型チェック・リンタのキャッシュ =====
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.dmypy.json
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+.hypothesis/
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+
+# ===== 機密情報（APIキー等） =====
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# ===== Streamlit =====
+.streamlit/*
+!.streamlit/config.toml
+
+# ===== データ・出力ファイル（顧客データを含む可能性があるため除外） =====
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+~$*
+probe_out.json
+*_out.json
+output/
+outputs/
+*.log
+logs/
+
+# ===== エディタ / IDE =====
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== OS / OneDrive =====
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+$RECYCLE.BIN/
+*.tmp

@@ -58,8 +58,8 @@ def cached_sheet(data: bytes, sheet: str, header_row: int) -> tuple[list[str], l
     return read_sheet(data, sheet, header_row)
 
 
-st.set_page_config(page_title="補完調査 特許番号抽出", page_icon=":material/manage_search:", layout="wide")
-st.title("補完調査用 特許番号抽出")
+st.set_page_config(page_title="補完処理アプリ", page_icon=":material/manage_search:", layout="wide")
+st.title("補完処理アプリ")
 st.caption("スクリーナーファイルの公報番号を起点に、法的関連・関連出願・引用/被引用の特許を Derwent API で抽出します。")
 
 def preset_api_key() -> str:

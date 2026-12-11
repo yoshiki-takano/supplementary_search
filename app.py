@@ -62,11 +62,30 @@ st.set_page_config(page_title="補完調査 特許番号抽出", page_icon=":mat
 st.title("補完調査用 特許番号抽出")
 st.caption("スクリーナーファイルの公報番号を起点に、法的関連・関連出願・引用/被引用の特許を Derwent API で抽出します。")
 
-api_key = os.environ.get(ENV_API_KEY_NAME, "").strip()
+def preset_api_key() -> str:
+    """st.secrets → 環境変数の順に、事前設定された API キーを返す。"""
+    try:
+        value = st.secrets.get(ENV_API_KEY_NAME, "")
+    except Exception:  # secrets.toml が存在しない場合など
+        value = ""
+    return str(value or os.environ.get(ENV_API_KEY_NAME, "")).strip()
+
+
+with st.sidebar:
+    st.subheader("API 設定")
+    preset_key = preset_api_key()
+    input_key = st.text_input(
+        "Derwent API キー",
+        type="password",
+        placeholder="設定済みのキーを使用" if preset_key else "API キーを入力",
+        help="入力したキーはこのセッションでのみ使用され、保存されません。"
+        f"未入力の場合は secrets / 環境変数 {ENV_API_KEY_NAME} のキーを使用します。",
+    )
+api_key = input_key.strip() or preset_key
 if not api_key:
-    st.error(
-        f'PowerShell で `$env:{ENV_API_KEY_NAME} = "YOUR_API_KEY"` を設定してからアプリを起動してください。',
-        title=f"環境変数 {ENV_API_KEY_NAME} が設定されていません",
+    st.info(
+        f"サイドバーに Derwent API キーを入力してください（secrets または環境変数 `{ENV_API_KEY_NAME}` でも設定できます）。",
+        icon=":material/key:",
     )
     st.stop()
 

@@ -26,7 +26,7 @@ def captured(monkeypatch):
     calls = []
 
     def fake_run(client, population, options, progress=None):
-        calls.append(options)
+        calls.append((options, client.session.headers["X-ApiKey"]))
         detail = {
             "起点公報番号": "JP2020000001A",
             "起点Rank": "A",
@@ -68,9 +68,23 @@ def test_app_runs_extraction_with_selected_conditions(captured):
     at.button[0].click().run()
 
     assert not at.exception
-    options = captured[0]
+    options, used_key = captured[0]
+    assert used_key == "dummy"
     assert options.countries == ["JP", "US"]
     assert options.judgments == ["relevant"]
     assert options.ranks == ["A", "B"]
     assert options.items == [pipeline.ITEM_LEGAL, pipeline.ITEM_RELATED, pipeline.ITEM_CITATION]
     assert [m.value for m in at.metric][:3] == ["2 / 2", "1", "1"]
+
+
+def test_app_uses_api_key_entered_in_sidebar(monkeypatch):
+    monkeypatch.delenv("IP_DATA_API", raising=False)
+    at = AppTest.from_file("../app.py", default_timeout=30).run()
+
+    assert not at.exception
+    assert len(at.info) == 1 and not at.file_uploader
+
+    at.sidebar.text_input[0].input("entered-key").run()
+
+    assert not at.exception
+    assert len(at.file_uploader) == 1

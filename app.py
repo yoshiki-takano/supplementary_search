@@ -78,15 +78,11 @@ with st.sidebar:
         "Derwent API キー",
         type="password",
         placeholder="設定済みのキーを使用" if preset_key else "API キーを入力",
-        help="入力したキーはこのセッションでのみ使用され、保存されません。"
-        f"未入力の場合は secrets / 環境変数 {ENV_API_KEY_NAME} のキーを使用します。",
+        help="入力したキーはこのセッションでのみ使用され、保存されません。",
     )
 api_key = input_key.strip() or preset_key
 if not api_key:
-    st.info(
-        f"サイドバーに Derwent API キーを入力してください（secrets または環境変数 `{ENV_API_KEY_NAME}` でも設定できます）。",
-        icon=":material/key:",
-    )
+    st.info("サイドバーに Derwent API キーを入力してください。", icon=":material/key:")
     st.stop()
 
 uploaded = st.file_uploader("スクリーナーファイル", type=["xlsm", "xlsx"])
@@ -184,13 +180,18 @@ with st.container(border=True):
     with col_country:
         population_countries = population.countries()
         countries_input = st.multiselect(
-            "出力対象国（複数選択可。未指定の場合は全ての国）",
+            "出力対象国（選択した順＝ファミリ代表公報の優先順。未指定の場合は全ての国）",
             list(dict.fromkeys([*population_countries, *COMMON_COUNTRIES])),
             default=population_countries,
             accept_new_options=True,
             placeholder="国コードを選択または入力（例: JP）",
-            help="初期値は公報番号列に含まれる国です。並び順は確認対象のファミリ代表公報を選ぶ際の優先順です。",
+            help="選択した順番が、確認対象のファミリ代表公報を選ぶ際の国の優先順になります（左ほど優先）。"
+            "順番を変えるには、国をいったん外して選び直してください。"
+            "初期値は公報番号列に含まれる国（件数の多い順）です。",
         )
+        priority = normalize_countries(countries_input) or population_countries
+        if exclude_same_family and priority:
+            st.caption(f"代表公報の国の優先順: {' → '.join(priority)}")
     with col_preference:
         preference = st.segmented_control(
             "ファミリ代表公報",

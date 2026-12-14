@@ -70,6 +70,7 @@ def cached_sheet(data: bytes, sheet: str, header_row: int) -> tuple[list[str], l
 st.set_page_config(page_title="補完処理アプリ", page_icon=":material/manage_search:", layout="wide")
 st.title("補完処理アプリ")
 st.caption("スクリーナーファイルの公報番号を起点に、法的関連・関連出願・引用/被引用の特許を Derwent API で抽出します。")
+st.markdown(ITEM_DESCRIPTIONS)
 
 def preset_api_key() -> str:
     """st.secrets → 環境変数の順に、事前設定された API キーを返す。"""
@@ -164,8 +165,6 @@ with st.container(border=True):
         selection_mode="multi",
         default=list(ITEM_LABELS),
     )
-    with st.expander("各実施項目の説明", icon=":material/help:"):
-        st.markdown(ITEM_DESCRIPTIONS)
     granularity = GRANULARITY_FAMILY
     citation_categories = [CATEGORY_CITED, CATEGORY_CITING]
     if ITEM_CITATION in items:

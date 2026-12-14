@@ -39,6 +39,15 @@ ITEM_LABELS = {
     ITEM_RELATED: "関連出願（DWPI 関連アクセッション）",
     ITEM_CITATION: "引用・被引用",
 }
+ITEM_DESCRIPTIONS = """
+- **法的関連**: 起点特許と出願上の親子関係にある特許です。起点の出願が分割・継続・一部継続・追加・再発行として参照している
+  元の出願（親・祖先）と、起点の出願を元にした分割・継続などの出願（子・子孫）を抽出します。
+- **関連出願**: Derwent が DWPI で起点特許のファミリと関連付けている別ファミリ（関連アクセッション）です。
+  同じ発明に由来するが DWPI ファミリが分かれている出願などが該当します。
+- **引用/被引用**: 審査官・出願人による引用関係です。**引用**は起点特許が引用している先行文献（後方引用）、
+  **被引用**は起点特許を引用している後発の特許（前方引用）です。粒度は、ファミリ単位（DPCI: ファミリ全体の引用を集約）
+  または公報単位（起点公報そのものの引用のみ）から選べます。
+"""
 SCOPE_LABELS = {SCOPE_BOTH: "両方", SCOPE_INSIDE: "母集団内のみ", SCOPE_OUTSIDE: "母集団外のみ"}
 COMMON_COUNTRIES = ["JP", "US", "EP", "WO", "CN", "KR", "TW", "DE", "GB", "FR", "IN", "AU", "CA"]
 NO_RANK_COLUMN = "(Rank 列なし)"
@@ -155,6 +164,8 @@ with st.container(border=True):
         selection_mode="multi",
         default=list(ITEM_LABELS),
     )
+    with st.expander("各実施項目の説明", icon=":material/help:"):
+        st.markdown(ITEM_DESCRIPTIONS)
     granularity = GRANULARITY_FAMILY
     citation_categories = [CATEGORY_CITED, CATEGORY_CITING]
     if ITEM_CITATION in items:
@@ -169,7 +180,11 @@ with st.container(border=True):
             )
         with col_dir:
             citation_categories = st.pills(
-                "引用の方向", [CATEGORY_CITED, CATEGORY_CITING], selection_mode="multi", default=citation_categories
+                "引用の方向",
+                [CATEGORY_CITED, CATEGORY_CITING],
+                selection_mode="multi",
+                default=citation_categories,
+                help="引用: 起点特許が引用している先行文献（後方引用）。被引用: 起点特許を引用している後発の特許（前方引用）。",
             )
 
     col_scope, col_country, col_preference = st.columns([1, 2, 1])
